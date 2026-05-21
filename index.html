@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Formatter — Format, Validate & Minify JSON Free</title>
+<meta name="description" content="Free JSON formatter, validator and minifier. Paste JSON, get it formatted instantly with syntax highlighting. Works offline. No signup.">
+<meta property="og:title" content="JSON Formatter — Format & Validate JSON Free">
+<meta property="og:description" content="Instant JSON formatting with syntax highlighting, error detection, and minification. Free, no signup, works offline.">
+<meta property="og:url" content="https://rumblingb.github.io/json-formatter/">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://rumblingb.github.io/json-formatter/">
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--accent2:#3fb950;--red:#f85149;--amber:#d29922;--radius:6px;--font:'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:.65rem 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px}
+.nav-left{display:flex;align-items:center;gap:.6rem}
+.nav-logo{font-weight:700;font-size:.95rem;color:var(--text);display:flex;align-items:center;gap:.45rem}
+.nav-logo .icon{width:26px;height:26px;background:#f0883e;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;color:#fff;font-family:var(--font)}
+.nav-badge{font-size:.65rem;background:rgba(88,166,255,.12);border:1px solid rgba(88,166,255,.2);color:var(--accent);padding:.15rem .5rem;border-radius:99px;font-weight:600}
+.nav-right{display:flex;gap:.6rem;align-items:center}
+.nav-btn{font-size:.8rem;padding:.35rem .8rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;transition:all .15s;font-family:inherit}
+.nav-btn:hover{border-color:var(--accent);color:var(--text)}
+.nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#0d1117;font-weight:600}
+.nav-btn.primary:hover{background:#79c0ff}
+
+/* TOOLBAR */
+.toolbar{background:var(--surface);border-bottom:1px solid var(--border);padding:.5rem 1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:2px}
+.tab{padding:.3rem .8rem;border-radius:4px;font-size:.8rem;font-weight:500;cursor:pointer;color:var(--muted);transition:all .15s;border:none;background:transparent;font-family:inherit}
+.tab.active{background:var(--surface2);color:var(--text)}
+.tab:hover:not(.active){color:var(--text)}
+.toolbar-sep{width:1px;height:20px;background:var(--border);margin:0 .25rem}
+.tool-btn{padding:.3rem .75rem;border-radius:var(--radius);font-size:.78rem;font-weight:500;cursor:pointer;color:var(--muted);border:1px solid var(--border);background:transparent;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:.35rem}
+.tool-btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border)}
+.tool-btn.success{color:var(--accent2);border-color:var(--accent2)}
+.tool-btn svg{width:13px;height:13px;flex-shrink:0}
+.toolbar-right{margin-left:auto;display:flex;align-items:center;gap:.5rem}
+.indent-select{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:.25rem .5rem;border-radius:var(--radius);font-size:.78rem;font-family:inherit;cursor:pointer}
+
+/* MAIN EDITOR */
+.editor-main{display:grid;grid-template-columns:1fr 1fr;flex:1;overflow:hidden}
+.editor-panel{display:flex;flex-direction:column;border-right:1px solid var(--border)}
+.output-panel{display:flex;flex-direction:column}
+.panel-header{background:var(--surface);border-bottom:1px solid var(--border);padding:.4rem .85rem;display:flex;align-items:center;justify-content:space-between;min-height:36px}
+.panel-label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.panel-status{font-size:.72rem;color:var(--muted)}
+.panel-status.valid{color:var(--accent2)}
+.panel-status.error{color:var(--red)}
+
+textarea{flex:1;background:var(--bg);color:var(--text);border:none;outline:none;padding:1rem;font-family:var(--font);font-size:.85rem;line-height:1.65;resize:none;tab-size:2;white-space:pre}
+textarea::placeholder{color:var(--muted)}
+textarea:focus{outline:none}
+
+#output{flex:1;overflow:auto;padding:1rem;font-family:var(--font);font-size:.85rem;line-height:1.65;white-space:pre;cursor:text}
+
+/* Syntax highlighting */
+.j-str{color:#79c0ff}
+.j-num{color:#79e8aa}
+.j-bool{color:#ff7b72}
+.j-null{color:#ff7b72}
+.j-key{color:#d2a8ff}
+.j-punct{color:#8b949e}
+.j-err{color:var(--red);font-weight:600}
+
+/* STATUS BAR */
+.status-bar{background:var(--surface);border-top:1px solid var(--border);padding:.3rem 1rem;display:flex;gap:1.5rem;align-items:center;font-size:.72rem;color:var(--muted);flex-wrap:wrap}
+.status-item{display:flex;align-items:center;gap:.3rem}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--accent2)}
+.status-dot.error{background:var(--red)}
+.status-dot.idle{background:var(--muted)}
+
+/* ERROR PANEL */
+.error-panel{background:rgba(248,81,73,.08);border-top:1px solid rgba(248,81,73,.25);padding:.6rem 1rem;font-size:.8rem;font-family:var(--font);color:var(--red);display:none}
+.error-panel.visible{display:block}
+
+/* WELCOME / EMPTY */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:.75rem;padding:2rem;text-align:center}
+.empty-state h3{font-size:1rem;font-weight:600;color:var(--muted)}
+.empty-state p{font-size:.82rem;color:var(--muted);max-width:280px;line-height:1.55}
+.sample-btns{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem}
+.sample-btn{font-size:.75rem;padding:.3rem .7rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;transition:all .15s;font-family:inherit}
+.sample-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* DIFF VIEW */
+#diff-output{flex:1;overflow:auto;padding:1rem;font-family:var(--font);font-size:.82rem;line-height:1.65}
+.diff-line{display:flex;gap:.75rem;padding:.1rem .25rem;border-radius:3px}
+.diff-line.added{background:rgba(63,185,80,.1);color:#3fb950}
+.diff-line.removed{background:rgba(248,81,73,.1);color:#f85149}
+.diff-line .ln{color:var(--muted);min-width:2rem;text-align:right;user-select:none;flex-shrink:0}
+
+/* PRO GATE */
+.pro-gate{background:rgba(88,166,255,.06);border:1px solid rgba(88,166,255,.18);border-radius:var(--radius);padding:.65rem 1rem;font-size:.8rem;display:flex;align-items:center;gap:.75rem;margin:.5rem}
+.pro-gate strong{color:var(--accent)}
+.pro-link{color:var(--accent);font-weight:600;text-decoration:underline;cursor:pointer}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .editor-main{grid-template-columns:1fr}
+  .editor-panel{border-right:none;border-bottom:1px solid var(--border);max-height:40vh}
+  .output-panel{flex:1}
+  .toolbar{gap:.4rem}
+  .tabs{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <div class="nav-logo">
+      <div class="icon">{}</div>
+      JSON Formatter
+    </div>
+    <span class="nav-badge">Free</span>
+  </div>
+  <div class="nav-right">
+    <a href="https://rumblingb.github.io/quickdev-tools/" class="nav-btn">More Tools</a>
+    <button class="nav-btn primary" onclick="showPro()">Get Pro ↗</button>
+  </div>
+</nav>
+
+<div class="toolbar">
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-mode="format" onclick="setMode('format',this)">Format</button>
+    <button class="tab" data-mode="minify" onclick="setMode('minify',this)">Minify</button>
+    <button class="tab" data-mode="validate" onclick="setMode('validate',this)">Validate</button>
+    <button class="tab" data-mode="diff" onclick="setMode('diff',this)">Diff</button>
+  </div>
+  <div class="toolbar-sep"></div>
+  <button class="tool-btn" onclick="loadSample()">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 010-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 01-1.072 1.05A2.495 2.495 0 012 11.5v-9z"/></svg>
+    Sample
+  </button>
+  <button class="tool-btn" onclick="pasteClipboard()">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M5.75 1a.75.75 0 00-.75.75v3c0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75v-3a.75.75 0 00-.75-.75h-4.5zm.75 3V2.5h3V4h-3zm-2.874-.467a.75.75 0 00-.752-1.298A1.75 1.75 0 002 3.75v9.5c0 .966.784 1.75 1.75 1.75h8.5A1.75 1.75 0 0014 13.25v-9.5a1.75 1.75 0 00-.874-1.515.75.75 0 10-.752 1.298.25.25 0 01.126.217v9.5a.25.25 0 01-.25.25h-8.5a.25.25 0 01-.25-.25v-9.5a.25.25 0 01.126-.217z"/></svg>
+    Paste
+  </button>
+  <button class="tool-btn" onclick="clearAll()">Clear</button>
+  <div class="toolbar-sep"></div>
+  <button class="tool-btn" id="copyBtn" onclick="copyOutput()">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"/><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"/></svg>
+    Copy
+  </button>
+  <button class="tool-btn" onclick="downloadJSON()">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M7.47 10.78a.75.75 0 001.06 0l3.75-3.75a.75.75 0 00-1.06-1.06L8.75 8.44V1.75a.75.75 0 00-1.5 0v6.69L4.78 5.97a.75.75 0 00-1.06 1.06l3.75 3.75zM3.75 13a.75.75 0 000 1.5h8.5a.75.75 0 000-1.5h-8.5z"/></svg>
+    Download
+  </button>
+  <div class="toolbar-right">
+    <label style="font-size:.75rem;color:var(--muted)">Indent</label>
+    <select class="indent-select" id="indentSelect" onchange="reformat()">
+      <option value="2">2 spaces</option>
+      <option value="4">4 spaces</option>
+      <option value="tab">Tab</option>
+    </select>
+  </div>
+</div>
+
+<div class="editor-main" id="editorMain">
+  <div class="editor-panel">
+    <div class="panel-header">
+      <span class="panel-label">Input</span>
+      <span class="panel-status" id="inputStatus">ready</span>
+    </div>
+    <textarea id="input" placeholder='Paste JSON here...&#10;&#10;{"name":"John","age":30,"city":"London"}' oninput="processInput()" onpaste="setTimeout(processInput,10)" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+    <div class="error-panel" id="errorPanel"></div>
+  </div>
+  <div class="output-panel" id="outputPanel">
+    <div class="panel-header">
+      <span class="panel-label" id="outputLabel">Formatted Output</span>
+      <span class="panel-status valid" id="outputStatus"></span>
+    </div>
+    <div id="output">
+      <div class="empty-state">
+        <h3>Paste JSON to format</h3>
+        <p>Your formatted, syntax-highlighted JSON will appear here. Errors are detected instantly.</p>
+        <div class="sample-btns">
+          <button class="sample-btn" onclick="loadSample('simple')">Simple object</button>
+          <button class="sample-btn" onclick="loadSample('nested')">Nested array</button>
+          <button class="sample-btn" onclick="loadSample('api')">API response</button>
+        </div>
+      </div>
+    </div>
+    <div id="diffOutput" style="display:none;flex:1;overflow:auto;padding:1rem;font-family:var(--font);font-size:.82rem;line-height:1.65"></div>
+  </div>
+</div>
+
+<div class="status-bar">
+  <div class="status-item"><div class="status-dot idle" id="statusDot"></div><span id="statusText">Ready</span></div>
+  <div class="status-item" id="statSize" style="display:none"></div>
+  <div class="status-item" id="statLines" style="display:none"></div>
+  <div class="status-item" id="statKeys" style="display:none"></div>
+  <span style="margin-left:auto;color:var(--muted)">JSON Formatter by <a href="https://rumblingb.github.io" style="color:var(--accent)">AgentPay Labs</a></span>
+</div>
+
+<script>
+const SAMPLES={
+  simple:'{\n  "name": "John Doe",\n  "age": 30,\n  "email": "john@example.com",\n  "active": true,\n  "balance": null\n}',
+  nested:'{\n  "users": [\n    {"id": 1, "name": "Alice", "roles": ["admin", "user"]},\n    {"id": 2, "name": "Bob", "roles": ["user"]}\n  ],\n  "total": 2,\n  "page": 1\n}',
+  api:'{\n  "status": "success",\n  "code": 200,\n  "data": {\n    "token": "eyJhbGciOiJIUzI1NiJ9.xxx",\n    "expires_in": 3600,\n    "user": {"id": "usr_01", "email": "user@example.com", "verified": true}\n  }\n}'
+};
+
+let currentMode='format', proWarned=false, diffBase='';
+
+function setMode(m,el){
+  currentMode=m;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('outputLabel').textContent=
+    m==='format'?'Formatted Output':m==='minify'?'Minified Output':m==='validate'?'Validation Result':'Diff View';
+  if(m==='diff'){
+    document.getElementById('diffOutput').style.display='block';
+    document.getElementById('output').style.display='none';
+  } else {
+    document.getElementById('diffOutput').style.display='none';
+    document.getElementById('output').style.display='block';
+  }
+  processInput();
+}
+
+function syntaxHighlight(json){
+  return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,m=>{
+    let cls='j-num';
+    if(/^"/.test(m)){if(/:$/.test(m)){cls='j-key';m=m.replace(/:$/,'');return`<span class="${cls}">${esc(m)}</span><span class="j-punct">:</span>`}else cls='j-str';}
+    else if(/true|false/.test(m))cls='j-bool';
+    else if(/null/.test(m))cls='j-null';
+    return`<span class="${cls}">${esc(m)}</span>`;
+  }).replace(/([{}\[\],])/g,'<span class="j-punct">$1</span>');
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function countKeys(obj,n=0){if(typeof obj!=='object'||obj===null)return n;Object.keys(obj).forEach(k=>{n++;if(typeof obj[k]==='object'&&obj[k]!==null)n=countKeys(obj[k],n)});return n;}
+
+function processInput(){
+  const raw=document.getElementById('input').value.trim();
+  const dot=document.getElementById('statusDot');
+  const statusText=document.getElementById('statusText');
+  const outputEl=document.getElementById('output');
+  const errorPanel=document.getElementById('errorPanel');
+  const outStatus=document.getElementById('outputStatus');
+
+  if(!raw){
+    dot.className='status-dot idle';
+    statusText.textContent='Ready';
+    outStatus.textContent='';
+    outputEl.innerHTML='<div class="empty-state"><h3>Paste JSON to format</h3><p>Your formatted, syntax-highlighted JSON will appear here.</p><div class="sample-btns"><button class="sample-btn" onclick="loadSample(\'simple\')">Simple object</button><button class="sample-btn" onclick="loadSample(\'nested\')">Nested array</button><button class="sample-btn" onclick="loadSample(\'api\')">API response</button></div></div>';
+    errorPanel.className='error-panel';errorPanel.textContent='';
+    ['statSize','statLines','statKeys'].forEach(id=>{document.getElementById(id).style.display='none'});
+    document.getElementById('inputStatus').textContent='ready';
+    return;
+  }
+
+  try{
+    const parsed=JSON.parse(raw);
+    const indent=document.getElementById('indentSelect').value==='tab'?'\t':parseInt(document.getElementById('indentSelect').value);
+
+    if(currentMode==='format'||currentMode==='validate'){
+      const formatted=JSON.stringify(parsed,null,indent);
+      const highlighted=syntaxHighlight(formatted);
+      outputEl.innerHTML=highlighted;
+      outStatus.textContent='✓ valid';
+      outStatus.className='panel-status valid';
+      diffBase=formatted;
+    } else if(currentMode==='minify'){
+      const mini=JSON.stringify(parsed);
+      outputEl.innerHTML=`<span class="j-punct">${esc(mini)}</span>`;
+      outStatus.textContent=`${(mini.length/1024).toFixed(1)} KB`;
+      outStatus.className='panel-status valid';
+    } else if(currentMode==='diff'){
+      showDiff(diffBase,JSON.stringify(parsed,null,indent));
+    }
+
+    errorPanel.className='error-panel';errorPanel.textContent='';
+    dot.className='status-dot';statusText.textContent='Valid JSON';
+    document.getElementById('inputStatus').textContent='valid';
+
+    const bytes=new TextEncoder().encode(raw).length;
+    const formatted2=currentMode!=='minify'?JSON.stringify(parsed,null,document.getElementById('indentSelect').value==='tab'?'\t':parseInt(document.getElementById('indentSelect').value)):JSON.stringify(parsed);
+    const lines=formatted2.split('\n').length;
+    const keys=typeof parsed==='object'?countKeys(parsed):0;
+    document.getElementById('statSize').textContent=`${bytes>1024?(bytes/1024).toFixed(1)+' KB':bytes+' B'}`;document.getElementById('statSize').style.display='flex';
+    document.getElementById('statLines').textContent=`${lines} lines`;document.getElementById('statLines').style.display='flex';
+    if(keys>0){document.getElementById('statKeys').textContent=`${keys} keys`;document.getElementById('statKeys').style.display='flex';}
+
+  }catch(e){
+    const msg=e.message;
+    errorPanel.textContent='⚠ '+msg;
+    errorPanel.className='error-panel visible';
+    outputEl.innerHTML=`<span class="j-err">Invalid JSON: ${esc(msg)}</span>`;
+    outStatus.textContent='✗ invalid';
+    outStatus.className='panel-status error';
+    dot.className='status-dot error';
+    statusText.textContent='Parse error';
+    document.getElementById('inputStatus').textContent='error';
+    ['statSize','statLines','statKeys'].forEach(id=>{document.getElementById(id).style.display='none'});
+  }
+}
+
+function showDiff(a,b){
+  const diffEl=document.getElementById('diffOutput');
+  const aLines=a?a.split('\n'):[];
+  const bLines=b.split('\n');
+  let html='';
+  const maxLen=Math.max(aLines.length,bLines.length);
+  for(let i=0;i<maxLen;i++){
+    if(i>=aLines.length){html+=`<div class="diff-line added"><span class="ln">${i+1}</span><span>+ ${esc(bLines[i])}</span></div>`;}
+    else if(i>=bLines.length){html+=`<div class="diff-line removed"><span class="ln">${i+1}</span><span>- ${esc(aLines[i])}</span></div>`;}
+    else if(aLines[i]!==bLines[i]){
+      html+=`<div class="diff-line removed"><span class="ln">${i+1}</span><span>- ${esc(aLines[i])}</span></div>`;
+      html+=`<div class="diff-line added"><span class="ln">${i+1}</span><span>+ ${esc(bLines[i])}</span></div>`;
+    } else {
+      html+=`<div class="diff-line"><span class="ln">${i+1}</span><span>${esc(aLines[i])}</span></div>`;
+    }
+  }
+  diffEl.innerHTML=html||'<div style="color:var(--muted);padding:1rem">No differences — JSON is identical</div>';
+}
+
+function loadSample(type='simple'){
+  document.getElementById('input').value=SAMPLES[type]||SAMPLES.simple;
+  processInput();
+}
+
+async function pasteClipboard(){
+  try{const t=await navigator.clipboard.readText();document.getElementById('input').value=t;processInput();}
+  catch{alert('Paste manually: Ctrl+V');}
+}
+
+function copyOutput(){
+  const btn=document.getElementById('copyBtn');
+  const raw=document.getElementById('input').value.trim();
+  if(!raw)return;
+  try{
+    const parsed=JSON.parse(raw);
+    const indent=document.getElementById('indentSelect').value==='tab'?'\t':parseInt(document.getElementById('indentSelect').value);
+    const out=currentMode==='minify'?JSON.stringify(parsed):JSON.stringify(parsed,null,indent);
+    navigator.clipboard.writeText(out).then(()=>{
+      btn.classList.add('success');btn.innerHTML='<svg viewBox="0 0 16 16" fill="currentColor" style="width:13px;height:13px"><path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"/></svg> Copied';
+      setTimeout(()=>{btn.classList.remove('success');btn.innerHTML='<svg viewBox="0 0 16 16" fill="currentColor" style="width:13px;height:13px"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"/><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"/></svg> Copy';},2000);
+    });
+  }catch(e){}
+}
+
+function downloadJSON(){
+  const raw=document.getElementById('input').value.trim();
+  if(!raw)return;
+  try{
+    const parsed=JSON.parse(raw);
+    const indent=document.getElementById('indentSelect').value==='tab'?'\t':parseInt(document.getElementById('indentSelect').value);
+    const out=currentMode==='minify'?JSON.stringify(parsed):JSON.stringify(parsed,null,indent);
+    const a=document.createElement('a');
+    a.href='data:application/json;charset=utf-8,'+encodeURIComponent(out);
+    a.download='formatted.json';a.click();
+  }catch(e){}
+}
+
+function clearAll(){
+  document.getElementById('input').value='';
+  processInput();
+  document.getElementById('input').focus();
+}
+
+function reformat(){processInput();}
+
+function showPro(){
+  window.open('https://buy.stripe.com/14A3cx5LhfwgaU0gvx1oI0i','_blank');
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();processInput();}
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key==='M'){e.preventDefault();setMode('minify',document.querySelector('[data-mode="minify"]'));}
+});
+</script>
+</body>
+</html>
